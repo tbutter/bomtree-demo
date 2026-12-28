@@ -28,9 +28,14 @@ To keep merges from `upstream/main` (`gbl08ma/waarm64`) minimal, customizations 
   Cross-Origin-Embedder-Policy: require-corp
 ```
 
-- **Build command:** `npm run dist` (requires Rust `wasm32-unknown-unknown`, EDK2 firmware, and Podman guest agent as documented in upstream `waarm64` docs)
-- **Output directory:** `target/dist`
-- **Custom domain:** `demo.bomtree.org`
+Cloudflare Pages' default build image does not ship Podman or the pinned Rust nightly needed to build EDK2, the Wasm core, the guest agent, and Venus. Instead, `.github/workflows/deploy-pages.yml` builds `target/dist` on `ubuntu-24.04-arm` and deploys it via Direct Upload:
+
+1. In the **Cloudflare Dashboard**, go to **Workers & Pages → Create → Pages → Upload assets (Direct Upload)** and create a project named **`bomtree-demo`**.
+2. Attach custom domain **`demo.bomtree.org`** to the `bomtree-demo` Pages project.
+3. Add these repository secrets in `tbutter/bomtree-demo` (`Settings → Secrets and variables → Actions`):
+   - `CLOUDFLARE_API_TOKEN` — Cloudflare API token with **Account → Cloudflare Pages → Edit** permission
+   - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare Account ID
+4. Push to `main` (or trigger **Actions → Deploy Pages → Run workflow**; enable `sync_manifest` to pull the latest `https://disks.demo.bomtree.org/manifest.json` during the build).
 
 ### 2. Cloudflare R2 Bucket (`https://disks.demo.bomtree.org`)
 Create a dedicated R2 bucket isolated from `cache.bomtree.org` with custom domain `disks.demo.bomtree.org` and CORS allowing `https://demo.bomtree.org` (`GET`, `HEAD`, headers `Range`, expose `Content-Length`, `Content-Range`, `Accept-Ranges`, `ETag`), plus `Cross-Origin-Resource-Policy: cross-origin` (see `deploy/disks/_headers`).

@@ -1,0 +1,100 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sync_manifest:
+        description: "Sync store.json from https://disks.demo.bomtree.org/manifest.json before building"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: never
+    steps:
+      - name: Checkout bomtree-demo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Install Podman & rootless container deps
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq podman uidmap slirp4netns build-essential > /dev/null
+
+      - name: Cache Rust toolchains & build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target/wasm32-unknown-unknown
+            target/net
+            target/images
+            target/vk
+          key: waarm64-build-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'images/build.sh', 'vk/build.sh', 'net/ts/build.sh') }}
+          restore-keys: |
+            waarm64-build-${{ runner.arch }}-
+
+      - name: Install Rust nightly toolchain & npm packages
+        run: |
+          rustup show active-toolchain || rustup toolchain install
+          npm ci --no-fund --no-audit
+
+      - name: Optionally sync store.json from live R2 manifest
+        if: ${{ inputs.sync_manifest }}
+        run: |
+          node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
+
+      - name: Build static dist bundle (Wasm core + EDK2 + agent + Venus + Vite)
+        run: npm run dist
+
+      - name: Verify dist output
+        run: |
+          set -euo pipefail
+          for f in target/dist/index.html target/dist/demos.html target/dist/store.json target/dist/_headers; do
+            test -f "$f" || { echo "Missing required output: $f" >&2; exit 1; }
+          done
+          grep -q "Cross-Origin-Opener-Policy: same-origin" target/dist/_headers
+          grep -q "Cross-Origin-Embedder-Policy: require-corp" target/dist/_headers
+          ls -lh target/dist/index.html target/dist/demos.html target/dist/store.json target/dist/_headers
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bomtree-demo-pages-dist
+          path: target/dist
+          retention-days: 7
+
+      - name: Deploy to Cloudflare Pages (demo.bomtree.org)
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not configured; skipping Cloudflare Pages deploy."
+            exit 0
+          fi
+          npx --yes wrangler pages deploy target/dist --project-name=bomtree-demo --branch=main
