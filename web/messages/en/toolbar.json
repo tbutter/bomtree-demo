@@ -410,5 +410,97 @@
   "size-actions.gpuLock.address": {
     "message": "Set by ?gpu={{gpu}} in the address.",
     "note": "Tooltip of the Machine menu's Graphics choice (the toolbar), turned off because the page's address sets it; {{gpu}} is the address's value."
+  },
+  "BomtreeBar.nav": {
+    "message": "Bomtree Live Demo navigation",
+    "note": "Accessible label for the Bomtree Live Demo top header bar."
+  },
+  "BomtreeBar.home": {
+    "message": "← bomtree.org",
+    "note": "Link back to the main bomtree.org website in the Bomtree demo bar."
+  },
+  "BomtreeBar.badge": {
+    "message": "Bomtree Linux Live Demo",
+    "note": "Badge label identifying the Bomtree Linux Live Demo in the top bar and mobile notice."
+  },
+  "BomtreeBar.cheatShow": {
+    "message": "Cheat Sheet",
+    "note": "Button label that opens the collapsible Bomtree command cheat sheet."
+  },
+  "BomtreeBar.cheatHide": {
+    "message": "Hide Cheat Sheet",
+    "note": "Button label that closes the collapsible Bomtree command cheat sheet."
+  },
+  "BomtreeBar.credit": {
+    "message": "Powered by waarm64 (MIT)",
+    "note": "Attribution link to the upstream waarm64 project in the Bomtree demo bar."
+  },
+  "BomtreeBar.warn": {
+    "message": "Best in Chrome or Edge — running in compatibility mode.",
+    "note": "Dismissible notice shown on non-Chromium desktop browsers."
+  },
+  "BomtreeBar.dismiss": {
+    "message": "Dismiss browser notice",
+    "note": "Accessible label for the button dismissing the browser compatibility notice."
+  },
+  "BomtreeBar.sheet": {
+    "message": "Bomtree showcase commands",
+    "note": "Accessible label for the collapsible Bomtree command cheat sheet panel."
+  },
+  "BomtreeBar.copy": {
+    "message": "Copy",
+    "note": "Button label that copies a command to the clipboard."
+  },
+  "BomtreeBar.copied": {
+    "message": "Copied",
+    "note": "Temporary button label shown after a command is copied."
+  },
+  "BomtreeBar.mobileTitle": {
+    "message": "Desktop browser recommended",
+    "note": "Heading of the dialog shown on mobile browsers."
+  },
+  "BomtreeBar.mobileBody": {
+    "message": "This demo boots an unmodified 64-bit ARM Linux kernel with real <code>composefs</code> and <code>systemd-boot</code> inside WebAssembly (2 vCPUs, 1 GiB RAM). Mobile browsers may run out of memory.",
+    "note": "Body text explaining why a desktop browser is recommended for the Bomtree Live Demo."
+  },
+  "BomtreeBar.mobileSub": {
+    "message": "Try Bomtree rootlessly from any Linux or macOS arm64 terminal:",
+    "note": "Intro line above the CLI install command in the mobile dialog."
+  },
+  "BomtreeBar.visit": {
+    "message": "Visit bomtree.org",
+    "note": "Primary link button in the mobile dialog."
+  },
+  "BomtreeBar.continue": {
+    "message": "Continue to emulator anyway",
+    "note": "Secondary button in the mobile dialog dismissing the guard."
+  },
+  "BomtreeBar.engine": {
+    "message": "Emulator engine: <link>waarm64 (MIT)</link>",
+    "note": "Attribution line at the bottom of the mobile dialog."
+  },
+  "BomtreeBar.item.tour": {
+    "message": "1. Guided Tour",
+    "note": "Cheat-sheet card label for the guided tour command."
+  },
+  "BomtreeBar.item.immutable": {
+    "message": "2. Immutable /usr",
+    "note": "Cheat-sheet card label for verifying immutable /usr."
+  },
+  "BomtreeBar.item.shell": {
+    "message": "3. ~5 ms Dev Shell",
+    "note": "Cheat-sheet card label for the instant dev shell command."
+  },
+  "BomtreeBar.item.sbom": {
+    "message": "4. DAG & SPDX SBOM",
+    "note": "Cheat-sheet card label for the DAG and SPDX SBOM command."
+  },
+  "BomtreeBar.item.oci": {
+    "message": "5. OCI & Rollback",
+    "note": "Cheat-sheet card label for the OCI image build command."
+  },
+  "BomtreeBar.item.rollback": {
+    "message": "Rollback (Gen 1)",
+    "note": "Cheat-sheet card label for rolling back to generation 1."
   }
 }
