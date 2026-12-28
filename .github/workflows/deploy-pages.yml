@@ -8,7 +8,7 @@ on:
       sync_manifest:
         description: "Sync store.json from https://disks.demo.bomtree.org/manifest.json before building"
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -60,8 +60,8 @@ jobs:
           rustup show active-toolchain || rustup toolchain install
           npm ci --no-fund --no-audit
 
-      - name: Optionally sync store.json from live R2 manifest
-        if: ${{ inputs.sync_manifest }}
+      - name: Sync store.json from live R2 manifest
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.sync_manifest != false }}
         run: |
           node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
 
