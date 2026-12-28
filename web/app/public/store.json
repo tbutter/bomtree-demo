@@ -1,0 +1,44 @@
+{
+  "type": "waarm64-store",
+  "version": 1,
+  "name": "Bomtree Linux Demos",
+  "demos": [
+    {
+      "type": "waarm64-machine",
+      "version": 2,
+      "machine": {
+        "name": "Bomtree Linux OS",
+        "ncpus": 2,
+        "ramMiB": 1024,
+        "display": "2d",
+        "network": true,
+        "mouse": true,
+        "clock": true,
+        "shares": true,
+        "clipboard": true
+      },
+      "disks": [
+        {
+          "kind": "url",
+          "name": "bomtree-os.qcow2",
+          "size": 804257792,
+          "identity": {
+            "kind": "url",
+            "path": "https://disks.demo.bomtree.org/bomtree-os-0.1.0.qcow2",
+            "bytes": 104857600
+          },
+          "url": "https://disks.demo.bomtree.org/bomtree-os-0.1.0.qcow2",
+          "readOnly": false,
+          "serial": "b0a7ee000001"
+        }
+      ],
+      "demo": {
+        "id": "bomtree-os",
+        "summary": "Pure Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot (5 s generation picker) into real kernel composefs (/usr), running bomtreed, 2 staged OS generations, an offline /bomtree store, and the interactive 5-step bomtree-tour.",
+        "download": 104857600,
+        "view": "screen",
+        "template": true
+      }
+    }
+  ]
+}

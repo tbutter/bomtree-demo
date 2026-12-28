@@ -11,6 +11,7 @@ import { machinesNav } from './machines-nav.svelte.ts';
 import { homeRoute, type Known } from '../home-route.ts';
 import { HomeLevels, inPushedLevel, writeHome } from './home-levels.ts';
 import { demos } from './demos.svelte.ts';
+import { OUR_STORE } from '../demo-store.ts';
 import { demosAddress, demosRoute, firstVisit, leftDemos, pageQuery, type DemosRoute } from '../demos-route.ts';
 import { intro } from './intro.svelte.ts';
 import { afterIntro, INTRO_HASH, introFromPath, isIntroAddress } from '../intro-route.ts';
@@ -285,7 +286,9 @@ export class PageWindow {
     const home = homeRoute(location.hash);
     if (r) this.openDemos(r, 'replace');
     else if (home) this.home.open(home);
-    else if (isIntroAddress(location) || firstVisit(location, machines, navigator.webdriver)) this.openIntro('replace');
+    else if (isIntroAddress(location)) this.openIntro('replace');
+    else if (firstVisit(location, machines, navigator.webdriver))
+      this.openDemos({ store: OUR_STORE, id: 'bomtree-os', ours: true }, 'replace');
   }
 
   // The introduction (docs/frontend.md "The introduction"; web/app/IntroPage.svelte): the whole window, over the

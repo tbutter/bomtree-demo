@@ -5,24 +5,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>waarm64</title>
-<!-- What a search engine and a link's preview show (Open Graph, which the messaging services read too; X's card).
-     Their readers run no script, so the words are here and not the catalog's: the introduction's headline
-     (web/messages/en/intro.json IntroHero.headline) and its first paragraphs in short; keep them alike. The addresses
-     are whole, as the readers want them, and waarm64.com's wherever the page is served from. The picture is
-     tools/social-card.ts's, in public/ under a name without a hash. -->
-<meta name="description" content="A whole-system AArch64 emulator that runs in your browser. It boots unmodified ARM Linux images through UEFI, compiling their code to WebAssembly as it runs: fast enough for a desktop with 3D, video, sound, networking and USB. Nothing is installed, and nothing runs on a server.">
-<meta name="theme-color" content="#262624">
+<title>Bomtree Linux Live Demo</title>
+<!-- Open Graph metadata for https://demo.bomtree.org/ -->
+<meta name="description" content="Boot an unmodified 64-bit ARM Bomtree Linux system directly in your browser — powered by waarm64 (MIT). Real kernel composefs, systemd-boot generations, exact SPDX SBOMs, daemonless OCI builds, and editable /etc.">
+<meta name="theme-color" content="#0b1120">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="waarm64">
-<meta property="og:title" content="waarm64: a whole 64-bit ARM computer in a browser tab">
-<meta property="og:description" content="An emulator of the hardware, not of an operating system: unmodified ARM Linux boots in your browser, compiled to WebAssembly as it runs. Desktops with 3D, video, sound, networking and USB, on your computer and not on a server.">
-<meta property="og:url" content="https://waarm64.com/">
-<meta property="og:image" content="https://waarm64.com/social-card.png">
+<meta property="og:site_name" content="Bomtree Linux Demo">
+<meta property="og:title" content="Bomtree Linux Live Demo — Real AArch64 OS in your browser">
+<meta property="og:description" content="Boot Bomtree Linux cold through EDK2 UEFI and systemd-boot inside WebAssembly, powered by waarm64 (MIT). Zero server compute, offline /bomtree store, and 2 staged OS generations.">
+<meta property="og:url" content="https://demo.bomtree.org/">
+<meta property="og:image" content="https://demo.bomtree.org/social-card.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="waarm64: a whole 64-bit ARM computer in a browser tab. Beside the words, a small machine's screen with a picture drawn on it, and its Linux shell.">
+<meta property="og:image:alt" content="Bomtree Linux running inside a browser tab via waarm64.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- The icon: a lit w on a key of the panel, its edges on whole pixels at 16 px, steam over it (waarm64, warm); the
      panel's colors (theme/tokens.css: the bar, the accent), written out since a data URI reads no token. -->

@@ -1,0 +1,54 @@
+# Bomtree Live Browser Demo (`demo.bomtree.org`)
+
+This repository (`tbutter/bomtree-demo`) is a thin fork of [`gbl08ma/waarm64`](https://github.com/gbl08ma/waarm64) (MIT) configured to boot **Bomtree Linux (`aarch64`)** directly in the browser with zero server compute.
+
+Upstream `README.md` and `LICENSE` are intentionally preserved unmodified.
+
+## What Changed Over Upstream `waarm64`
+
+To keep merges from `upstream/main` (`gbl08ma/waarm64`) minimal, customizations are concentrated in:
+
+- `web/app/public/store.json` — `waarm64-store` v1 catalog defining **Demo 1 (`bomtree-os`)**: `2 vCPUs`, `1 GiB RAM`, cold EDK2 UEFI boot (no snapshot ABI coupling), pointing at `https://disks.demo.bomtree.org/...`.
+- `web/app/demo-store.ts` — points `OUR_STORE` to the demo origin's `/store.json` (falling back to `https://demo.bomtree.org/store.json`).
+- `web/app/areas/page-window.ts` — lands first-time visitors directly on the `bomtree-os` demo picker instead of the upstream `IntroPage` (`#intro` remains accessible directly).
+- `web/app/BomtreeBar.svelte` (mounted in `web/app/App.svelte`) — slim navigation bar (`← bomtree.org`, collapsible cheat-sheet with copyable commands, `Powered by waarm64 (MIT)`), soft dismissible Firefox/Safari compatibility banner, and mobile preview guard with the rootless CLI install one-liner. Zero external assets/fonts so `COEP: require-corp` is never violated.
+- `web/app/index.html` & `vite.config.ts` — metadata and `og:url` updated to `https://demo.bomtree.org/`.
+- `web/messages/en/machines.json` — `DemosPage.intro` and `DemoStart.about` updated to describe cold UEFI boot for Bomtree Linux.
+- `deploy/disks/_headers` & `deploy/disks/demos.json` — R2 CORS/CORP/Range/immutable-cache rules for `disks.demo.bomtree.org`.
+- `scripts/update-demo-image.mjs` — updates `web/app/public/store.json` from `manifest.json` emitted by `bomtree/bomtree-system`'s `setup/build-demo-image.sh`.
+
+## Deployment
+
+### 1. Cloudflare Pages (`https://demo.bomtree.org`)
+`waarm64` requires `SharedArrayBuffer`, which requires cross-origin isolation headers served natively via `web/app/public/_headers` (copied into `target/dist/_headers`):
+
+```http
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+```
+
+- **Build command:** `npm run dist` (requires Rust `wasm32-unknown-unknown`, EDK2 firmware, and Podman guest agent as documented in upstream `waarm64` docs)
+- **Output directory:** `target/dist`
+- **Custom domain:** `demo.bomtree.org`
+
+### 2. Cloudflare R2 Bucket (`https://disks.demo.bomtree.org`)
+Create a dedicated R2 bucket isolated from `cache.bomtree.org` with custom domain `disks.demo.bomtree.org` and CORS allowing `https://demo.bomtree.org` (`GET`, `HEAD`, headers `Range`, expose `Content-Length`, `Content-Range`, `Accept-Ranges`, `ETag`), plus `Cross-Origin-Resource-Policy: cross-origin` (see `deploy/disks/_headers`).
+
+Configure these secrets/variables in `bomtree/bomtree-system` for `.github/workflows/demo-image.yml`:
+- Secrets: `BOMTREE_DEMO_R2_ACCESS_KEY_ID`, `BOMTREE_DEMO_R2_SECRET_ACCESS_KEY`
+- Variables: `BOMTREE_DEMO_R2_ENDPOINT`, `BOMTREE_DEMO_R2_BUCKET`
+
+### 3. Updating the Hosted Demo Image
+After `demo-image.yml` publishes a new `bomtree-os-<ver>-<sha8>.qcow2` and `manifest.json`:
+
+```sh
+node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
+```
+
+## Syncing Upstream `waarm64`
+
+```sh
+git fetch upstream
+git merge upstream/main
+```

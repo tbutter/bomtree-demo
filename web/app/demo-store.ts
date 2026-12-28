@@ -13,8 +13,11 @@ import type { Store } from './store.ts';
 
 export const STORE_TYPE = 'waarm64-store';
 export const STORE_VERSION = 1;
-/** The project's store (disks.waarm64.com, tools/publish-demos.ts writes it). */
-export const OUR_STORE = 'https://disks.waarm64.com/store.json';
+/** The Bomtree demo store served alongside the app (or at https://demo.bomtree.org/store.json). */
+export const OUR_STORE =
+  typeof globalThis.location === 'object' && globalThis.location.origin && globalThis.location.origin !== 'null'
+    ? `${globalThis.location.origin}/store.json`
+    : 'https://demo.bomtree.org/store.json';
 
 /** A store's file as it's published. */
 export type StoreFile = {

@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import Ask from './Ask.svelte';
+  import BomtreeBar from './BomtreeBar.svelte';
   import BootCard from './BootCard.svelte';
   import FilePickers from './FilePickers.svelte';
   import FolderWizard from './FolderWizard.svelte';
@@ -98,6 +99,7 @@
   ondrop={view.events.drop}
   onfullscreenchange={view.events.fullscreenChanged}
 />
+<BomtreeBar />
 <Toolbar {audio} {net} {folders} />
 {#if !machinesNav.open && !demos.open && !intro.open}<MessageBar />{/if}
 <main

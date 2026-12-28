@@ -178,7 +178,7 @@ const rootPage = (): Plugin => ({
 });
 
 /** The page's address in its head, as web/app/index.html writes it. */
-const OG_URL = '<meta property="og:url" content="https://waarm64.com/"';
+const OG_URL = '<meta property="og:url" content="https://demo.bomtree.org/"';
 
 /**
  * The demo store's page in the copy: `demos.html`, the built `index.html` beside it (docs/frontend.md "A static
