@@ -19,7 +19,6 @@
   import Note from './ui/Note.svelte';
   import T from './T.svelte';
   import DemoCard from './DemoCard.svelte';
-  import DemoIdeas from './DemoIdeas.svelte';
   import DemoStart from './DemoStart.svelte';
   import { errorView, type ErrorView } from './usb-problems.ts';
   import { fetchStore, findDemo, machinesOf, OUR_STORE, type DemoStore, type StoreDemo } from './demo-store.ts';
@@ -77,13 +76,10 @@
   const listed = $derived(shelf && (route.ours || accepted) ? shelf : undefined);
   /** The demo the address names, if the store has it. */
   const chosen = $derived(listed && route.id !== undefined ? findDemo(listed, route.id) : undefined);
-  /** The id of the row that is no demo: what to try with a machine (our store's list only). */
-  const IDEAS = 'things-to-try';
-  const ideas = $derived(!!listed && route.ours && route.id === IDEAS && !chosen);
   /** The demo whose pane shows: the chosen one, or beside the list with none named, the store's first. */
   const open = $derived(chosen ?? (narrow.current || route.id !== undefined ? undefined : listed?.demos.at(0)));
-  /** The list shows: always beside the pane, and in one column until a demo (or the ideas' row) is chosen. */
-  const showList = $derived(!narrow.current || (!chosen && !ideas));
+  /** The list shows: always beside the pane, and in one column until a demo is chosen. */
+  const showList = $derived(!narrow.current || !chosen);
   /** A demo's mark on its card: the visitor has it, or an older version of it. */
   function markOf(d: StoreDemo) {
     const m = machinesOf(records.machines, d);
@@ -107,7 +103,7 @@
             {#if !route.ours}
               <Note size="md" data-field="from"><T k="machines:DemosPage.from" params={{ host }} /></Note>
             {/if}
-            {#if narrow.current && route.id !== undefined && !ideas}
+            {#if narrow.current && route.id !== undefined}
               <Note tone="warn" size="md" data-field="unknown-id">
                 {t('machines:DemosPage.unknown', { id: route.id })}
               </Note>
@@ -132,14 +128,9 @@
               {/each}
             </ul>
           {/if}
-          {#if route.ours}
-            <DemoIdeas row chosen={ideas} onopen={() => void leaveDemo(() => page.chooseDemo(IDEAS))} />
-          {/if}
         </nav>
       {/if}
-      {#if ideas}
-        <DemoIdeas back={narrow.current} onback={() => page.chooseDemo()} />
-      {:else if open}
+      {#if open}
         {#key open.def.demo.id}
           <DemoStart
             {store}
