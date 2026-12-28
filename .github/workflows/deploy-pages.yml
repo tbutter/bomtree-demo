@@ -1,4 +1,4 @@
-name: Deploy Pages
+name: Deploy Demo
 
 on:
   push:
@@ -51,10 +51,9 @@ jobs:
             target/wasm32-unknown-unknown
             target/net
             target/images
-            target/vk
-          key: waarm64-build-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'images/build.sh', 'vk/build.sh', 'net/ts/build.sh') }}
+          key: waarm64-demo-build-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock', 'images/build.sh', 'net/ts/build.sh') }}
           restore-keys: |
-            waarm64-build-${{ runner.arch }}-
+            waarm64-demo-build-${{ runner.arch }}-
 
       - name: Install Rust nightly toolchain & npm packages
         run: |
@@ -66,8 +65,8 @@ jobs:
         run: |
           node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
 
-      - name: Build static dist bundle (Wasm core + EDK2 + agent + Venus + Vite)
-        run: npm run dist
+      - name: Build static dist bundle (Wasm core + tailnet + EDK2 + agent + Vite)
+        run: node --disable-warning=ExperimentalWarning scripts/build-demo-dist.ts
 
       - name: Verify dist output
         run: |
@@ -86,7 +85,7 @@ jobs:
           path: target/dist
           retention-days: 7
 
-      - name: Deploy to Cloudflare Pages (demo.bomtree.org)
+      - name: Deploy to Cloudflare Workers Static Assets (demo.bomtree.org)
         id: deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -94,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not configured; skipping Cloudflare Pages deploy."
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID not configured; skipping Cloudflare deploy."
             exit 0
           fi
-          npx --yes wrangler pages deploy target/dist --project-name=bomtree-demo --branch=main
+          npx --yes wrangler deploy -c deploy/site/wrangler.jsonc
