@@ -40,6 +40,44 @@
         "view": "screen",
         "template": true
       }
+    },
+    {
+      "type": "waarm64-machine",
+      "version": 2,
+      "machine": {
+        "name": "Bomtree Linux OS (systemd)",
+        "ncpus": 2,
+        "ramMiB": 1024,
+        "display": "2d",
+        "network": true,
+        "mouse": true,
+        "clock": true,
+        "shares": true,
+        "clipboard": true
+      },
+      "disks": [
+        {
+          "kind": "url",
+          "name": "bomtree-os-systemd-0.0.0-630c01c2-c1158afc.qcow2",
+          "size": 1609564160,
+          "identity": {
+            "kind": "url",
+            "path": "https://disks.demo.bomtree.org/bomtree-os-systemd-0.0.0-630c01c2-c1158afc.qcow2",
+            "bytes": 313917440
+          },
+          "url": "https://disks.demo.bomtree.org/bomtree-os-systemd-0.0.0-630c01c2-c1158afc.qcow2",
+          "readOnly": false,
+          "serial": "b0a7ee000002",
+          "sha256": "c1158afc8fecacbff408706e0e825941547b2c7b8890d0d8276b539adb66f6d6"
+        }
+      ],
+      "demo": {
+        "id": "bomtree-os-systemd",
+        "summary": "Full systemd variant of Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot into composefs (/usr) with systemd PID 1, dbus, sshd, sudo, bomtreed, systemctl soft-reboot, 2 staged OS generations, and bomtree-tour.",
+        "download": 313917440,
+        "view": "screen",
+        "template": true
+      }
     }
   ]
 }
