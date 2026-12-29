@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       sync_manifest:
-        description: "Sync store.json from https://disks.demo.bomtree.org/manifest.json before building"
+        description: "Sync store.json from https://disks.demo.bomtree.org/manifest.json and optional manifest-systemd.json before building"
         required: false
         default: true
         type: boolean
@@ -64,6 +64,7 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.sync_manifest != false }}
         run: |
           node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
+          node scripts/update-demo-image.mjs --optional https://disks.demo.bomtree.org/manifest-systemd.json
 
       - name: Build static dist bundle (Wasm core + tailnet + EDK2 + agent + Vite)
         run: node --disable-warning=ExperimentalWarning scripts/build-demo-dist.ts
