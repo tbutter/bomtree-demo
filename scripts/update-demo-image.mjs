@@ -8,6 +8,7 @@
 // Examples:
 //   node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
 //   node scripts/update-demo-image.mjs --optional https://disks.demo.bomtree.org/manifest-systemd.json
+//   node scripts/update-demo-image.mjs --optional https://disks.demo.bomtree.org/manifest-desktop.json
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -51,6 +52,45 @@ const DEMO_TEMPLATES = {
       id: 'bomtree-os-systemd',
       summary:
         'Full systemd variant of Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot into composefs (/usr) with systemd PID 1, dbus, sshd, sudo, bomtreed, systemctl soft-reboot, 2 staged OS generations, and bomtree-tour.',
+      download: 0,
+      view: 'screen',
+      template: true,
+    },
+  },
+  'bomtree-os-desktop': {
+    type: 'waarm64-machine',
+    version: 2,
+    machine: {
+      name: 'Bomtree Linux OS (Desktop)',
+      ncpus: 2,
+      ramMiB: 1536,
+      display: '3d',
+      network: true,
+      mouse: true,
+      clock: true,
+      shares: true,
+      clipboard: true,
+    },
+    disks: [
+      {
+        kind: 'url',
+        name: 'bomtree-os-desktop.qcow2',
+        size: 2147483648,
+        identity: {
+          kind: 'url',
+          path: 'https://disks.demo.bomtree.org/bomtree-os-desktop.qcow2',
+          bytes: 0,
+        },
+        url: 'https://disks.demo.bomtree.org/bomtree-os-desktop.qcow2',
+        readOnly: false,
+        serial: 'b0a7ee000003',
+        sha256: '',
+      },
+    ],
+    demo: {
+      id: 'bomtree-os-desktop',
+      summary:
+        'Graphical Wayland desktop edition of Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot into labwc with 3D virgl/WebGL2 acceleration, greetd, foot, sfwbar, fuzzel, and offline Sway pre-cached for live bomtree desktop switching and soft-reboot.',
       download: 0,
       view: 'screen',
       template: true,
@@ -116,7 +156,13 @@ if (!Number.isSafeInteger(sizeBytes) || sizeBytes <= 0) {
   throw new Error(`Invalid size_bytes in manifest.json: ${manifest.size_bytes}`);
 }
 const imageUrl = `${baseUrl}/${manifest.filename}`;
-const targetId = idArg ?? (manifest.init === 'systemd' ? 'bomtree-os-systemd' : 'bomtree-os');
+const targetId =
+  idArg ??
+  (manifest.desktop && manifest.desktop !== 'none'
+    ? 'bomtree-os-desktop'
+    : manifest.init === 'systemd'
+      ? 'bomtree-os-systemd'
+      : 'bomtree-os');
 
 const store = JSON.parse(await readFile(STORE_PATH, 'utf8'));
 let entry = store.demos.find((d) => d.demo?.id === targetId);

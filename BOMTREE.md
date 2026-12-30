@@ -8,14 +8,14 @@ Upstream `README.md` and `LICENSE` are intentionally preserved unmodified.
 
 To keep merges from `upstream/main` (`gbl08ma/waarm64`) minimal, customizations are concentrated in:
 
-- `web/app/public/store.json` — `waarm64-store` v1 catalog defining **Demo 1 (`bomtree-os`)** (and **`bomtree-os-systemd`** once `manifest-systemd.json` is published): `2 vCPUs`, `1 GiB RAM`, cold EDK2 UEFI boot (no snapshot ABI coupling), pointing at `https://disks.demo.bomtree.org/...`.
+- `web/app/public/store.json` — `waarm64-store` v1 catalog defining **Demo 1 (`bomtree-os`)** (plus **`bomtree-os-systemd`** once `manifest-systemd.json` is published, and **`bomtree-os-desktop`** with `2 vCPUs`, `1.5 GiB RAM`, `display: "3d"` once `manifest-desktop.json` is published): cold EDK2 UEFI boot (no snapshot ABI coupling), pointing at `https://disks.demo.bomtree.org/...`.
 - `web/app/demo-store.ts` — points `OUR_STORE` to the demo origin's `/store.json` (falling back to `https://demo.bomtree.org/store.json`).
 - `web/app/areas/page-window.ts` — lands first-time visitors directly on the `bomtree-os` demo picker instead of the upstream `IntroPage` (`#intro` remains accessible directly).
 - `web/app/BomtreeBar.svelte` (mounted in `web/app/App.svelte`) — slim navigation bar (`← bomtree.org`, collapsible cheat-sheet with copyable commands, `Powered by waarm64 (MIT)`), soft dismissible Firefox/Safari compatibility banner, and mobile preview guard with the rootless CLI install one-liner. Zero external assets/fonts so `COEP: require-corp` is never violated.
 - `web/app/index.html` & `vite.config.ts` — metadata and `og:url` updated to `https://demo.bomtree.org/`.
 - `web/messages/en/machines.json` — `DemosPage.intro` and `DemoStart.about` updated to describe cold UEFI boot for Bomtree Linux.
-- `deploy/disks/_headers` & `deploy/disks/demos.json` — R2 CORS/CORP/Range/immutable-cache rules for `disks.demo.bomtree.org` and source entries for `bomtree-os` and `bomtree-os-systemd`.
-- `scripts/update-demo-image.mjs` — updates (or upserts with `--id` / `manifest.init`) `web/app/public/store.json` from `manifest.json` / `manifest-systemd.json` emitted by `bomtree/bomtree-system`'s `setup/build-demo-image.sh` (supports `--optional` to skip HTTP 404).
+- `deploy/disks/_headers` & `deploy/disks/demos.json` — R2 CORS/CORP/Range/immutable-cache rules for `disks.demo.bomtree.org` and source entries for `bomtree-os`, `bomtree-os-systemd`, and `bomtree-os-desktop`.
+- `scripts/update-demo-image.mjs` — updates (or upserts with `--id` / `manifest.init` / `manifest.desktop`) `web/app/public/store.json` from `manifest.json` / `manifest-systemd.json` / `manifest-desktop.json` emitted by `bomtree/bomtree-system`'s `setup/build-demo-image.sh` (supports `--optional` to skip HTTP 404).
 
 ## Deployment
 
@@ -35,7 +35,7 @@ Cloudflare's default build image does not ship Podman or the pinned Rust nightly
 3. Add these repository secrets in `tbutter/bomtree-demo` (`Settings → Secrets and variables → Actions`):
    - `CLOUDFLARE_API_TOKEN` — Cloudflare API token with **Account → Workers Scripts → Edit** permission
    - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare Account ID
-4. Push to `main` (or trigger **Actions → Deploy Demo → Run workflow**; enable `sync_manifest` to pull the latest `https://disks.demo.bomtree.org/manifest.json` and optional `manifest-systemd.json` during the build).
+4. Push to `main` (or trigger **Actions → Deploy Demo → Run workflow**; enable `sync_manifest` to pull the latest `https://disks.demo.bomtree.org/manifest.json` and optional `manifest-systemd.json` / `manifest-desktop.json` during the build).
 
 ### 2. Cloudflare R2 Bucket (`https://disks.demo.bomtree.org`)
 Create a dedicated R2 bucket isolated from `cache.bomtree.org` with custom domain `disks.demo.bomtree.org` and CORS allowing `https://demo.bomtree.org` (`GET`, `HEAD`, headers `Range`, expose `Content-Length`, `Content-Range`, `Accept-Ranges`, `ETag`), plus `Cross-Origin-Resource-Policy: cross-origin` (see `deploy/disks/_headers`).
@@ -45,11 +45,12 @@ Configure these secrets/variables in `bomtree/bomtree-system` for `.github/workf
 - Variables: `BOMTREE_DEMO_R2_ENDPOINT`, `BOMTREE_DEMO_R2_BUCKET`
 
 ### 3. Updating the Hosted Demo Image
-After `demo-image.yml` publishes a new `bomtree-os-<ver>-<sha8>.qcow2` / `manifest.json` or `bomtree-os-systemd-<ver>-<sha8>.qcow2` / `manifest-systemd.json`:
+After `demo-image.yml` publishes a new `bomtree-os-<ver>-<sha8>.qcow2` / `manifest.json`, `bomtree-os-systemd-<ver>-<sha8>.qcow2` / `manifest-systemd.json`, or `bomtree-os-desktop-<ver>-<sha8>.qcow2` / `manifest-desktop.json`:
 
 ```sh
 node scripts/update-demo-image.mjs https://disks.demo.bomtree.org/manifest.json
 node scripts/update-demo-image.mjs --optional https://disks.demo.bomtree.org/manifest-systemd.json
+node scripts/update-demo-image.mjs --optional https://disks.demo.bomtree.org/manifest-desktop.json
 ```
 
 ## Syncing Upstream `waarm64`
