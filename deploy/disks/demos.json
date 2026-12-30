@@ -51,6 +51,31 @@
         "view": "screen",
         "template": true
       }
+    },
+    {
+      "build": "dist/demo-desktop",
+      "name": "Bomtree Linux OS (Desktop)",
+      "recipe": {
+        "image": "https://disks.demo.bomtree.org/bomtree-os-desktop.qcow2",
+        "machine": {
+          "name": "Bomtree Linux OS (Desktop)",
+          "ncpus": 2,
+          "ramMiB": 1536,
+          "display": "3d",
+          "network": true,
+          "mouse": true,
+          "clock": true,
+          "shares": true,
+          "clipboard": true
+        },
+        "serial": "b0a7ee000003"
+      },
+      "demo": {
+        "id": "bomtree-os-desktop",
+        "summary": "Graphical Wayland desktop edition of Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot into labwc with 3D virgl/WebGL2 acceleration, greetd, foot, sfwbar, fuzzel, and offline Sway pre-cached for live bomtree desktop switching and soft-reboot.",
+        "view": "screen",
+        "template": true
+      }
     }
   ]
 }
