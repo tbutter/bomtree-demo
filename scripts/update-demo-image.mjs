@@ -63,7 +63,7 @@ const DEMO_TEMPLATES = {
     machine: {
       name: 'Bomtree Linux OS (Desktop)',
       ncpus: 2,
-      ramMiB: 1536,
+      ramMiB: 2048,
       display: '3d',
       network: true,
       mouse: true,
@@ -75,7 +75,7 @@ const DEMO_TEMPLATES = {
       {
         kind: 'url',
         name: 'bomtree-os-desktop.qcow2',
-        size: 2147483648,
+        size: 3221225472,
         identity: {
           kind: 'url',
           path: 'https://disks.demo.bomtree.org/bomtree-os-desktop.qcow2',
@@ -90,7 +90,7 @@ const DEMO_TEMPLATES = {
     demo: {
       id: 'bomtree-os-desktop',
       summary:
-        'Graphical Wayland desktop edition of Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot into labwc with 3D virgl/WebGL2 acceleration, greetd, foot, sfwbar, fuzzel, and offline Sway pre-cached for live bomtree desktop switching and soft-reboot.',
+        'Graphical Wayland desktop edition of Bomtree Linux (aarch64) booting cold through EDK2 UEFI and systemd-boot into labwc with 3D virgl/WebGL2 acceleration, greetd, GNOME Web (epiphany), foot, sfwbar, fuzzel, and offline Sway pre-cached for live bomtree desktop switching and soft-reboot.',
       download: 0,
       view: 'screen',
       template: true,
